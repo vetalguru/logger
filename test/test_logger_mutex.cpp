@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include <cstddef>
 #include <set>
 #include <string>
 #include <thread>  // NOLINT(build/c++11)
@@ -19,8 +20,8 @@ TEST(LoggerMutex, MutexDefined) {
 
 // The thread sanitizer in CI checks this test for data races.
 TEST(LoggerMutex, ThreadsDoNotMixTheirMessages) {
-    constexpr int kThreads = 8;
-    constexpr int kMessages = 200;
+    static constexpr int kThreads = 8;
+    static constexpr int kMessages = 200;
 
     auto& logger = Logger::getInstance();
     logger.setConsoleLevel(Logger::LogLevel::Off);
@@ -56,7 +57,7 @@ TEST(LoggerMutex, ThreadsDoNotMixTheirMessages) {
         EXPECT_LE(previousTime, time);
         previousTime = time;
     }
-    EXPECT_EQ(lines.size(), kThreads * kMessages);
+    EXPECT_EQ(lines.size(), std::size_t{kThreads} * kMessages);
     for (int thread = 0; thread < kThreads; ++thread) {
         for (int i = 0; i < kMessages; ++i) {
             EXPECT_EQ(messages.count("thread " + std::to_string(thread) +

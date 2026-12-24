@@ -16,11 +16,12 @@ clang-format-18 --dry-run -Werror "${all[@]}"
 echo "cpplint"
 cpplint --quiet "${all[@]}"
 
-# unusedStructMember, unreadVariable: false alarms on test data and on the lock that does nothing without the mutex.
+# False alarms: unusedStructMember on test data, unreadVariable on the lock that does nothing without the mutex,
+# constParameterReference on a pointer to a function.
 echo "cppcheck"
 cppcheck --enable=warning,style,performance,portability --std=c++17 --library=googletest --inline-suppr \
     --suppress=missingIncludeSystem --suppress=useStlAlgorithm --suppress='unusedStructMember:test/*' \
-    --suppress='unreadVariable:include/*' \
+    --suppress='unreadVariable:include/*' --suppress='constParameterReference:include/*' \
     --error-exitcode=1 --quiet -I . -I include example test
 
 echo "clang-tidy"

@@ -69,8 +69,10 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+      # Atomic, or the threads of a test lose the counts of each other and gcovr fails.
       - run: >
-          cmake -S . -B build -DCMAKE_CXX_COMPILER=g++-13 -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS=--coverage
+          cmake -S . -B build -DCMAKE_CXX_COMPILER=g++-13 -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_FLAGS="--coverage -fprofile-update=atomic"
       - run: cmake --build build --parallel
       - run: ctest --test-dir build --output-on-failure --no-tests=error
       # Lines only: the missing branches are exceptions that the compiler adds to calls.

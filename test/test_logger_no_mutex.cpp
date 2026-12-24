@@ -2,19 +2,31 @@
 
 #include <gtest/gtest.h>
 
+#include <string>
+
 #define LOGGER_NO_THREAD_SUPPORT
 #include "include/logger.hpp"
 
-#ifdef LOGGER_USE_MUTEX
-#include <mutex>  // NOLINT(build/c++11)
-#endif
+namespace {
 
-
-TEST(LoggerMutex, MutexNotDefined) {
+TEST(LoggerNoMutex, MutexNotDefined) {
 #ifdef LOGGER_USE_MUTEX
-    std::mutex test_mutex;
-    EXPECT_TRUE(false);
-#else
-    EXPECT_TRUE(true) << "LOGGER_USE_MUTEX is not defined.";
+    FAIL() << "LOGGER_USE_MUTEX is defined.";
 #endif
 }
+
+TEST(LoggerNoMutex, Logs) {
+    std::string output;
+    const auto handler = Logger::getInstance().addHandler(
+        [&output](const std::string& aLine) { output += aLine; },
+        Logger::LogLevel::WARNING);
+
+    LOG_INFO << "low";
+    LOG_WARNING << "high";
+    EXPECT_TRUE(Logger::getInstance().removeHandler(handler));
+    LOG_WARNING << "late";
+
+    EXPECT_EQ(output.substr(output.find("] [")), "] [WARNING]\thigh");
+}
+
+}  // namespace

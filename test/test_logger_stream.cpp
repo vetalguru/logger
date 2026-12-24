@@ -2,13 +2,12 @@
 
 #include <gtest/gtest.h>
 
-#include <vector>
 #include <string>
+#include <vector>
 
 #include "include/logger.hpp"
 
 const char kExpectedMessage[] = "Test stream message";
-
 
 TEST(TestLoggerStream, LogTraceStream) {
     const std::string expectedLevel = "TRACE";

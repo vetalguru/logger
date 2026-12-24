@@ -1,0 +1,8 @@
+InheritParentConfig: true
+Checks: >
+  -cert-err33-c,
+  -cppcoreguidelines-special-member-functions,
+  -misc-const-correctness,
+  -misc-non-private-member-variables-in-classes,
+  -modernize-avoid-c-arrays,
+  -performance-avoid-endl
